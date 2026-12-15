@@ -32,6 +32,10 @@ This builds one wheel per platform into `dist/`. There is deliberately no sdist:
 
 ## Releasing
 
-Change `version` in `pyproject.toml`, commit, then push a matching tag (e.g. `v1.20261023.1`). GitHub Actions builds the wheels, smoke-tests them, and publishes to TestPyPI then PyPI using trusted publishing.
+```sh
+mise run release 1.20261023.1
+```
+
+This sets `version` in `pyproject.toml`, commits, and pushes `main` with a matching tag (e.g. `v1.20261023.1`). GitHub Actions builds the wheels, smoke-tests them, and publishes to TestPyPI then PyPI using trusted publishing.
 
 To release a packaging fix without changing workerd, append a post-release suffix (e.g. `1.20261023.1.post1`).

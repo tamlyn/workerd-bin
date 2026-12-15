@@ -1,0 +1,30 @@
+[tasks.release]
+description = "Set the package version, then commit, tag and push to trigger the publish workflow"
+usage = '''
+arg "<version>" help="workerd release to package, e.g. 1.20261123.1 (or 1.20261123.1.post1 for a packaging fix)"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+version="${usage_version#v}"
+
+if [ "$(git branch --show-current)" != main ]; then
+  echo "Releases must be made from main" >&2
+  exit 1
+fi
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Working tree is not clean" >&2
+  exit 1
+fi
+git fetch origin main
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+  echo "main is not in sync with origin/main" >&2
+  exit 1
+fi
+
+# --frozen stops uv creating a lockfile, which this project doesn't keep.
+uv version --frozen "$version"
+git commit -am "Update workerd to $version"
+git tag "v$version"
+git push --atomic origin main "v$version"
+'''
